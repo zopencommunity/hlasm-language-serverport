@@ -1,11 +1,11 @@
 # bump: hlasm_language_server-version /HLASM_LANGUAGE_SERVER_VERSION="(.*)"/ https://github.com/eclipse-che4z/che-che4z-lsp-for-hlasm.git|semver:*
-HLASM_LANGUAGE_SERVER_VERSION="1.23.0"
+HLASM_LANGUAGE_SERVER_VERSION="1.23.1"
 
 ###
 ### Build control file for the hlasm_language_server port
 ###
 
-export ZOPEN_NAME="HLASM_LANGUAGE_SERVER_VERSION"
+export ZOPEN_NAME="hlasm-language-server-${HLASM_LANGUAGE_SERVER_VERSION}"
 export ZOPEN_CATEGORIES="development"
 
 export ZOPEN_RUNTIME_DEPS=""
@@ -16,7 +16,7 @@ export ZOPEN_RUNTIME_DEPS=""
 export ZOPEN_BUILD_LINE="STABLE"
 
 export ZOPEN_STABLE_URL="https://github.com/eclipse-che4z/che-che4z-lsp-for-hlasm.git"
-export ZOPEN_STABLE_TAG="1.20.0"
+export ZOPEN_STABLE_TAG="${HLASM_LANGUAGE_SERVER_VERSION}"
 export ZOPEN_STABLE_DEPS="cmake make ninja ccache boost"
 
 export ZOPEN_DEV_URL="https://github.com/eclipse-che4z/che-che4z-lsp-for-hlasm.git"
@@ -56,6 +56,12 @@ apply_patch() {
     if [ -z "$patch_file" ]; then
         echo "Error: No patch file specified ${patch_file}.."
         return 1
+    fi
+
+    # Already applied by an earlier build in the same build dir?
+    if git apply -R --check "$patch_file" >/dev/null 2>&1; then
+        echo "Already applied: $patch_file"
+        return 0
     fi
 
     git apply "$patch_file"
